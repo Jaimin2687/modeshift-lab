@@ -1,0 +1,67 @@
+=== PAGE 1 OF 2 ===
+NLDSL DigiTwin GRAND CHALLENGE
+STAGE 1: CONCEPT NOTE -TEMPLATE
+Instructions: Concept Note must not exceed 2 pages. While Submission file should be Teamname_date.
+A. Basic Details
+Team Name Beyond_Logic
+Team Lead (Full Name) Neev Modh
+Concept / Solution Title ModeShift Lab – Freight Network Twin for Scenario Planning, Modal Shift and
+Decarbonisation
+Focus Sector Freight Transport Model Theme – Sector B: Scenario Planning, Infrastructure Investment &
+Sustainable Mobility
+B. Problem Statement
+What specific logistics problem related to Digital Twin are you addressing and why does it matter?
+Problem: India is investing heavily in Dedicated Freight Corridors, Gati Shakti cargo terminals, waterways and 12 new NICDC
+industrial cities (₹28,602 crore, 2024), with targets of 45% rail freight share by 2030 (National Rail Plan) and 5% inland
+waterways share. But planners have no open, data-driven way to test – before committing money – how an investment or
+policy will actually shift freight, cost and emissions.
+Why it matters: Of 4,661 billion tonne-km of freight in 2025, road carried ~66% and rail only ~22% (NITI Aayog, Feb 2026) –
+and NITI projects rail reaching just 25–30% even by 2070, far from the 45% target. Freight CO₂ could rise from 220 Mt (2020)
+to ~1,214 Mt by 2050 without action, ~95% of it from road (NITI–RMI). Logistics cost is 7.97% of GDP (₹24 lakh crore, NCAER
+2025). The last national freight origin–destination survey dates from 2007-08. And headline results can mislead – DFCs now
+run ~443 trains/day, largely by diverting traffic from the existing rail network (PIB, Aug 2026), not by taking trucks off roads.
+C. Proposed Digital Twin Concept
+At a concept level: what physical asset, process, or system will your Digital Twin represent and what value will it add?
+System represented: India's multimodal freight network – road, conventional rail, Dedicated Freight Corridors, coastal
+shipping and inland waterways – with freight demand between regions by commodity. Prototype focus: the East Coast
+corridor (Odisha industrial and mining belt – Paradip/Dhamra – southern consumers), extendable nationally.
+How it works: (1) Demand – a district-level (LGD-coded, ~750 zones) commodity origin–destination matrix built from DGCIS
+inter-state trade flows, e-way-bill and Railways/port statistics, calibrated to published modal shares. (2) Mode choice – a logit
+model on generalised cost (tariff, time, reliability, first/last-mile, handling, optional carbon price). (3) Network assignment –
+flows routed on an open road/rail/waterway network. (4) Scenario engine – sliders for new terminals or feeders, rail tariffs,
+tolls/carbon price, NICDC node demand, EV/LNG truck share and coastal incentives, with uncertainty bands. (5) Nowcast sync
+– a ULIP adapter (FASTag, e-way bill, FOIS) keeps current corridor flows synced to the model and flags drift.
+Data: Official portal sources: LGD (zones), GST e-way bill statistics, IHMCL FASTag toll-plaza counts (live road-flow sync), PM
+GatiShakti UGI, DFCCIL, IWAI National Waterways and CAR-D, IPA and MoPSW port cargo, DGCIS trade data,
+NICDC/NHLML/SEZ/PM MITRA nodes, LEADS and MoRTH reports.
+Value: Planners see, for any scenario, trucks removed from highways, rail and waterway share, ₹ logistics cost, CO₂ and a
+benefit–cost ratio, shown as the gap to national targets – and can export a policy brief.
+D. Digital Twin Capability Snapshot
+Tick all that conceptually apply to your proposed solution:
+
+=== PAGE 2 OF 2 ===
+Real-time monitoring☑
+Predictive analytics☑
+Scenario / simulation capability☑
+Optimizations / prescriptive recommendations☑
+Data integration and interoperability☑
+Security and Data Privacy☑
+F. Innovation / What Makes This Different
+• Modal-shift decomposition: our signature output splits every rail gain into genuine road-to-rail diversion vs traffic merely
+moving between rail lines – the blind spot in today's DFC success metrics.
+• Open and transparent: global national freight models (Sweden SAMGODS, US FAF, UK GBFM) are closed desktop tools, and
+Gati Shakti is a spatial planning platform, not a demand model. ModeShift Lab is browser-based and parameter-transparent,
+and covers all five modes including coastal and inland waterways.
+• Evidence, not just forecasts: base-year results calibrated against observed DGCIS, Railways, port and toll data and validated
+on held-out toll plazas; each scenario compared with a reference case, with benefit–cost ratios and uncertainty bands;
+documented so NLDSL staff can run it.
+• Linked to operations: a live nowcast layer via ULIP turns a static planning model into a network twin, and terminal capacity
+curves can be fed in from operational twins. Outputs are Gati Shakti-compatible GeoJSON layers.
+G. Expected Impact
+Scenario KPIs: change in rail and waterway share (tonne-km, measure stated), truck-km and CO₂ avoided, ₹ crore logistics-
+cost change, benefit–cost ratio per intervention, and the share of rail gain that is genuine road diversion – all shown against
+the 45% rail, 5% waterways and net-zero pathway targets.
+Wider impact: better-targeted spending on terminals, feeders and corridors; credible decarbonisation pathways (modal shift
+is a larger near-term lever than truck electrification alone); and faster, evidence-based DPRs. Pilot path: a state logistics cell
+under an existing NLDSL MoU (e.g. Andhra Pradesh, Maharashtra or Punjab), then NICDC node planning and DFCCIL feeder
+planning.
