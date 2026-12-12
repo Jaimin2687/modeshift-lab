@@ -61,3 +61,43 @@ async function initialise() {
   get("export").disabled=false; get("results").hidden=false; get("status").textContent="";
 }
 initialise().catch(error=>get("status").textContent=error.message);
+
+let imported;
+const input = get("bundle"), submit = get("import-form").querySelector("button");
+input.addEventListener("change", () => {
+  imported = null;
+  get("import-out").hidden = true;
+  get("import-status").textContent = "";
+});
+get("import-form").addEventListener("submit", async event => {
+  event.preventDefault();
+  const file = input.files[0];
+  if (!file) return;
+  get("import-out").hidden = true;
+  get("import-status").textContent = "Checking source references and feasible paths…";
+  input.disabled = submit.disabled = true;
+  try {
+    if (file.size > 2000000) throw Error("The input is larger than 2 MB.");
+    const response = await fetch("/api/measured/run",{method:"POST", headers:{"Content-Type":"application/json"}, body: file});
+    const data = await response.json();
+    if (!response.ok) throw Error(data.error || "Could not evaluate input");
+    imported = data;
+    get("import-metrics").replaceChildren();
+    for (const [key,label] of Object.entries({tonnes:"Served tonnes",tonne_km:"Tonne-km",truck_km:"Truck-km",co2e_tonnes:"Tonnes CO₂e",charge_inr:"Transport charge (₹)"})) {
+      const row = get("import-metrics").insertRow();
+      cell(row,label); cell(row,numbers.format(data.baseline[key])); cell(row,numbers.format(data.scenario[key]));
+    }
+    get("import-status").textContent = data.policy.name+" · "+data.start+" to "+data.end+" · "+numbers.format(data.unserved_tonnes)+" unserved tonnes";
+    get("import-out").hidden = false;
+  } catch (error) {
+    imported = null;
+    get("import-status").textContent = error.message;
+  } finally {input.disabled = submit.disabled = false;}
+});
+get("import-export").addEventListener("click", () => {
+  if (!imported) return;
+  const url = URL.createObjectURL(new Blob([JSON.stringify(imported,null,2)], {type:"application/json"}));
+  const anchor = document.createElement("a");
+  anchor.href = url; anchor.download = "measured-"+imported.input_sha256.slice(0,12)+".json";
+  anchor.click(); setTimeout(()=>URL.revokeObjectURL(url),1000);
+});

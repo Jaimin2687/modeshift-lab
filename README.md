@@ -33,3 +33,9 @@ The default page at `/` reads the October 2026 IHMCL counts for 35 reporting pla
 Run `python3 tools/fetch_public_report.py` to check the source PDF against its pinned SHA-256. Counts are identified by month, combined plaza/project-office label, regional office and vehicle class. For production ingestion, persist these dimensions with a stable plaza identifier and report revision.
 
 The observed export also includes MoPSW Transport Research Wing advance estimates in tonnes of coastal and overseas cargo handled at Paradip and Visakhapatnam in October 2026, with October 2025 comparators. Percentage changes use each port and traffic type's previous October tonnage. Summing these handling events across ports cannot identify shipments travelling between them.
+
+## Run a measured corridor intervention
+
+Use **Run your corridor data** on the observed workspace or run `python3 measured.py path/to/bundle.json`. The same engine powers `POST /api/measured/run`. The [input contract](web/measured-format.txt) specifies required source links, field units, reporting period, shipment OD, commodity, routes, per-leg factors and capacities. It rejects incomplete, disconnected, contradictory and oversized inputs. Store the input bundle alongside the returned fingerprint and results to reproduce a run. Imported measurements are supplied by the operator; checking that a cited record supports each number is a separate provenance review.
+
+The baseline follows measured shipment paths. The counterfactual uses least-charge routing with deterministic demand ordering and shared residual capacity. Exports report transitions in tonnes, all access-leg tonne-km, truck-km adjusted for payload and empty running, CO₂e, charges, and unserved demand. An incomplete assignment withholds net savings. Keep observed portal totals as independent benchmarks because their regional and port-level aggregation cannot identify freight diversion.

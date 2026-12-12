@@ -1,0 +1,16 @@
+ModeShift Lab · measured-od-v1 input
+
+Create one JSON object with schema, start, end, sources, links, routes, demand and policy. Use the same reporting period, INR price basis, and emissions boundary across records. The evaluator computes a modeled least-charge assignment from the measurements you provide. It does not verify a source publisher's records or estimate causal effects.
+
+schema: "measured-od-v1"
+start, end: ISO calendar dates YYYY-MM-DD, inclusive.
+sources: array of {id, publisher, url, as_of, locator}. Use an HTTPS evidence link on a reviewed Freight Transport Model catalogue host, publication date and specific table/page/record. For combined inputs, use a provenance manifest that identifies the source of each column. Do not include login credentials.
+links: array of {id, from, to, mode, km, capacity_tonnes, inr_per_tkm, g_co2e_per_tkm, source}. Capacity covers the complete reporting period. The emissions factor should already account for the measured operating mix and empty running. Each road link additionally requires payload_tonnes per loaded truck and empty_km_fraction (0 inclusive to 1 exclusive).
+routes: array of {id, links, service, handling_inr_per_tonne, source}. Supply ordered connected directed links. Service is the principal freight mode or rail service for transition accounting.
+demand: array of {id, origin, destination, commodity, tonnes, baseline_route, eligible_routes, source}. Each row is a measured shipment cohort on its observed baseline route. Include feasible alternative route IDs. OD labels must match route endpoints. Represent distinct original services in separate demand rows.
+policy: {name, tariff_multipliers, link_capacities_tonnes}. Optional maps override costs by mode and capacity by link. For example 0.9 means a 10% tariff reduction. A zero link capacity closes that link for the scenario.
+Mode strings: road, rail, dfc, coastal, inland. Use distinct IDs within each table. Use zero only for a known zero measurement; provide positive distances, road payloads and shipment quantities.
+
+Units of reported outputs are tonnes, tonne-km, truck-km, tonnes CO2e and INR over the supplied period. Baseline uses the reported path. Counterfactual assignment fills least-charge eligible paths in demand-ID order, splits flow at link capacities, and records unserved tonnes. Charges exclude unsupplied costs and externalities. If freight goes unserved, comparative net benefits are withheld. Include first/last-mile links on rail/water routes. The JSON export includes the normalized input fingerprint, source register, policy, allocations and transition matrix. Retain the input for replay.
+
+The importer bounds each table to 2,500 entries, route and alternative lists to 50 entries, and the whole file to 2,000,000 bytes. Files are evaluated in memory. For command-line runs use python3 measured.py path/to/measured.json.

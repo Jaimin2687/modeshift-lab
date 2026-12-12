@@ -6,6 +6,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from measured import MAX_BYTES, evaluate
 from observed import analyse
 from model import DATA, geojson, parameters, run
 
@@ -41,7 +42,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(200, json.dumps(rows).encode(), "application/json")
         if route == "/api/network":
             return self.send(200, json.dumps(DATA).encode(), "application/json")
-        assets = {"/": ("observed.html","text/html"), "/demo": ("index.html","text/html"), "/observed.js": ("observed.js","text/javascript"), "/app.js":("app.js","text/javascript"), "/style.css":("style.css","text/css")}
+        assets = {"/": ("observed.html","text/html"), "/demo": ("index.html","text/html"), "/observed.js": ("observed.js","text/javascript"), "/measured-format": ("measured-format.txt","text/plain"), "/app.js":("app.js","text/javascript"), "/style.css":("style.css","text/css")}
         if route not in assets:
             return self.send_error(404)
         name, mime = assets[route]
@@ -50,18 +51,22 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         if self.path == "/api/observed/scenarios":
             return self.send(422, json.dumps(observed_snapshot()["forecast"]).encode(), "application/json")
-        if self.path not in ("/api/scenarios","/api/geojson"):
+        if self.path not in ("/api/measured/run","/api/scenarios","/api/geojson"):
             return self.send_error(404)
         try:
             size = int(self.headers.get("Content-Length","0"))
-            if not 0 < size <= 8192:
+            if not 0 < size <= (MAX_BYTES if self.path == "/api/measured/run" else 8192):
                 return self.send_error(413)
-            payload = parameters(json.loads(self.rfile.read(size)))
+            document = json.loads(self.rfile.read(size))
+            if self.path == "/api/measured/run":
+                result = evaluate(document)
+                return self.send(200, json.dumps(result, allow_nan=False).encode(), "application/json")
+            payload = parameters(document)
             result = cached(json.dumps(payload, sort_keys=True))
             if self.path == "/api/geojson":
                 result = geojson(result)
             self.send(200, json.dumps(result, allow_nan=False).encode(), "application/json")
-        except (ValueError, TypeError) as exc:
+        except (ValueError, TypeError, OverflowError, RecursionError) as exc:
             self.send(400, json.dumps({"error":str(exc)}).encode(),"application/json")
 
 
