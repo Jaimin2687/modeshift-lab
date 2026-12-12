@@ -45,6 +45,17 @@ class MeasuredTests(unittest.TestCase):
         self.assertEqual(result["input_sha256"],evaluate(case)["input_sha256"])
         self.assertNotEqual(result["input_sha256"],evaluate(worked_case())["input_sha256"])
 
+    def test_routes_are_simple_paths(self):
+        for cyclic in (False, True):
+            case = worked_case()
+            if cyclic:
+                case["links"][1].update({"from":"B","to":"A"})
+                case["routes"][0]["links"] = ["road","rail"]
+            else:
+                case["routes"][0]["links"] = ["road","road"]
+            with self.assertRaises(ValueError):
+                evaluate(case)
+
     def test_bad_source_od_amount_and_reference_limit(self):
         for table,key,value in [("sources","url","file:///secrets"),("sources","url","https://ihmcl.co.in.unlisted.test/fake"),("links","source","absent"),
                                 ("links","km",float("nan")),("demand","origin","X"),

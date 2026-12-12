@@ -96,6 +96,9 @@ def prepare_routes(routes, links, sources):
             raise ValueError("Unknown or repeated route link")
         if any(links[a]["to"] != links[b]["from"] for a,b in zip(chain,chain[1:])):
             raise ValueError("Disconnected route")
+        nodes = [links[chain[0]]["from"], *(links[k]["to"] for k in chain)]
+        if len(set(nodes)) != len(nodes):
+            raise ValueError("Route revisits a network node")
         if text(route.get("service"), "route service") not in {links[k]["mode"] for k in chain}:
             raise ValueError("Main service must occur in the route")
         number(route.get("handling_inr_per_tonne"), "handling charge")
