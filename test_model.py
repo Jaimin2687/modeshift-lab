@@ -1,4 +1,5 @@
 import unittest
+from unittest.mock import patch
 from model import DEFAULTS, allocate, compare, geojson, parameters, run
 
 
@@ -26,6 +27,11 @@ class FreightTests(unittest.TestCase):
         self.assertEqual(r["loads"]["dfc"][1],0)
         self.assertEqual(sum(f["properties"]["tonnes"] for f in geojson(r)["features"]),3000)
         self.assertEqual(r,run({"capacity":0}))
+
+    def test_oversize_fixture_rejected_before_assignment(self):
+        with patch("model.MAX_CORRIDOR_COHORTS", 2999):
+            with self.assertRaisesRegex(ValueError, "corridor limit"):
+                allocate(DEFAULTS, 27)
 
     def test_validation(self):
         for raw in ({"project":"invalid"},{"growth":-1},{"carbon":float("nan")},{"capacity":False}):

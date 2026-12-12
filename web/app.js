@@ -79,3 +79,22 @@ el("geo").onclick=async()=>{
 el("parameters").addEventListener("input",()=>{if(result) el("status").textContent="Run comparison to apply changes.";});
 el("parameters").addEventListener("submit",compare);
 compare();
+
+async function loadObservations() {
+  const response = await fetch("/api/plazas");
+  if (!response.ok) throw new Error("Could not load the monthly plaza observations.");
+  const rows = await response.json();
+  const selector = el("plaza");
+  for (const row of rows) selector.add(new Option(row.plaza_and_piu));
+  const classes = {car_jeep:"Car or jeep", lcv:"Light commercial", bus_truck:"Bus or two-axle truck",
+    three_axle:"Three axles", four_to_six_axle:"Four to six axles", osv:"Oversized vehicle"};
+  function update() {
+    const row = rows[selector.selectedIndex];
+    el("counts").replaceChildren();
+    for (const [key, name] of Object.entries(classes)) tableRow(el("counts"), [name, format(row[key])]);
+  }
+  selector.disabled = false;
+  selector.addEventListener("change", update);
+  update();
+}
+loadObservations().catch(error => { el("obs-status").textContent = error.message; });

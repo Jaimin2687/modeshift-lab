@@ -52,7 +52,14 @@ def alternatives(od, p):
     return options
 
 
+# Common one-tonne cohorts allow exact cross-scenario attribution in the prototype.
+MAX_CORRIDOR_COHORTS = 25_000
+
+
 def allocate(p, seed):
+    cohort_counts = [round(od["tonnes"] * (1 + p["growth"] / 100)) for od in DATA["demand"]]
+    if min(cohort_counts, default=0) < 0 or sum(cohort_counts) > MAX_CORRIDOR_COHORTS:
+        raise ValueError(f"Scenario demand must fit the {MAX_CORRIDOR_COHORTS:,}-tonne corridor limit")
     totals = Counter()
     loads = Counter()
     tkm = Counter()
@@ -61,7 +68,7 @@ def allocate(p, seed):
     for i, od in enumerate(DATA["demand"]):
         options = alternatives(od, p)
         rng = random.Random(seed * 1000 + i)
-        for cohort in range(round(od["tonnes"] * (1 + p["growth"] / 100))):
+        for cohort in range(cohort_counts[i]):
             # Persistent OD-specific common draws couple scenarios shipment by shipment.
             scores = {m: values[0] + 580 * math.log(-math.log(max(1e-15, rng.random())))
                       for m, values in options.items()}
@@ -95,7 +102,7 @@ def run(raw):
     capex = {"reference":0,"feeder":20000000,"terminal":75000000}[p["project"]]
     annuity = sum(1 / 1.08 ** t for t in range(1, 16))
     bcr = changes["resource"] * 300 * annuity / (capex * (1 + .025 * annuity)) if capex and not p["growth"] else None
-    return dict(version=DATA["version"], run_id=hashlib.sha256(json.dumps(p, sort_keys=True).encode()).hexdigest()[:12],
+    return dict(version=DATA["version"], run_id=hashlib.sha256(json.dumps([1, DATA, p], sort_keys=True).encode()).hexdigest()[:12],
                 inputs=p, baseline=base[0], scenario=case[0], changes=changes, bcr=bcr,
                 loads={m:[base[1][m], case[1][m]] for m in MODES},
                 tonne_km={m:[base[2][m], case[2][m]] for m in MODES},
@@ -106,8 +113,11 @@ def run(raw):
 def geojson(result):
     features = []
     nodes = DATA["nodes"]
+    by_od = [Counter() for _ in DATA["demand"]]
+    for (origin_id, _), mode in allocate(result["inputs"], 27)[3].items():
+        by_od[origin_id][mode] += 1
     for i, od in enumerate(DATA["demand"]):
-        counts = Counter(row for (o, _), row in allocate(result["inputs"], 27)[3].items() if o == i)
+        counts = by_od[i]
         for mode, tonnes in counts.items():
             stops = [od["origin"], od["destination"]]
             if mode in ("coastal","inland"):

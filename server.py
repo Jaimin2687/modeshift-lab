@@ -1,4 +1,5 @@
 import argparse
+import csv
 import json
 from functools import lru_cache
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -25,6 +26,11 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         route = urlsplit(self.path).path
+        if route == "/api/plazas":
+            report = WEB.parent / "data/ihmcl_bhubaneswar_2026_10.csv"
+            with report.open(newline="", encoding="utf-8") as stream:
+                rows = list(csv.DictReader(stream))
+            return self.send(200, json.dumps(rows).encode(), "application/json")
         if route == "/api/network":
             return self.send(200, json.dumps(DATA).encode(), "application/json")
         assets = {"/": ("index.html","text/html"), "/app.js":("app.js","text/javascript"), "/style.css":("style.css","text/css")}
