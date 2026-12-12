@@ -19,3 +19,7 @@ The engine couples baseline and scenario choices with identical random draws per
 ## Runtime boundaries
 
 The synchronous prototype validates scenario input, bounds request size and caches up to 64 normalized runs per process. Each assignment supports up to 25,000 one-tonne shipments across the whole corridor. Oversized scenarios fail before shipment allocation. A larger deployment needs weighted cohorts or flow aggregation, calibration with held-out observations, and a bounded worker queue before national roll-out. The complete competition scope and outstanding integration requirements are in the implementation task.
+
+## Participant catalogue provenance
+
+The signed-in [Freight Transport Model catalogue](https://digitwingrandchallenge.nldsl.in/portal/data-sources) lists [IHMCL ETC Transaction Reports](https://ihmcl.co.in/etc-transaction-reports/) for monthly plaza counts by vehicle class. The October 2026 excerpt in this application is from that report series. The OD demand, routes, coefficients and resulting impacts are illustrative test inputs and outputs.
