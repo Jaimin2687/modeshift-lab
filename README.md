@@ -23,3 +23,13 @@ The synchronous prototype validates scenario input, bounds request size and cach
 ## Participant catalogue provenance
 
 The signed-in [Freight Transport Model catalogue](https://digitwingrandchallenge.nldsl.in/portal/data-sources) lists [IHMCL ETC Transaction Reports](https://ihmcl.co.in/etc-transaction-reports/) for monthly plaza counts by vehicle class. The October 2026 excerpt in this application is from that report series. The OD demand, routes, coefficients and resulting impacts are illustrative test inputs and outputs.
+
+## Observed-data workspace
+
+The default page at `/` reads the October 2026 IHMCL counts for 35 reporting plazas in the Bhubaneswar regional office. The 7,865,632 transactions reconcile across six published vehicle classes. A planner can inspect regional class totals, compare an individual plaza's class shares against the region in percentage points, and download the full analysis with source and snapshot hashes. The counts represent ETC passage events. Repeated vehicles, multiple plazas on a single journey and the combined bus/truck category make direct conversion to freight tonnes inappropriate.
+
+`GET /api/observed` returns the observed analysis; `POST /api/observed/scenarios` returns HTTP 422 with missing measured inputs and their units. Inputs include commodity OD tonnage, calibrated modal volumes, payload and empty-running rates, route lengths, terminal capacities, costs and emission factors. The seeded scenario explorer is available at `/demo`; its forecasts and GeoJSON are explicitly synthetic. The observed workspace runs without private credentials after checkout.
+
+Run `python3 tools/fetch_public_report.py` to check the source PDF against its pinned SHA-256. Counts are identified by month, combined plaza/project-office label, regional office and vehicle class. For production ingestion, persist these dimensions with a stable plaza identifier and report revision.
+
+The observed export also includes MoPSW Transport Research Wing advance estimates in tonnes of coastal and overseas cargo handled at Paradip and Visakhapatnam in October 2026, with October 2025 comparators. Percentage changes use each port and traffic type's previous October tonnage. Summing these handling events across ports cannot identify shipments travelling between them.

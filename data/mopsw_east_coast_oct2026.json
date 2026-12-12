@@ -1,0 +1,28 @@
+{
+  "catalogue": "https://digitwingrandchallenge.nldsl.in/portal/data-sources",
+  "theme": "Freight Transport Model",
+  "publisher": "MoPSW Transport Research Wing",
+  "source_url": "https://shipmin.gov.in/sites/default/files/Cargo%20handled%20at%20Major%20Ports%20October%2C%202026.pdf",
+  "source_sha256": "683209ad2ee3600d2152a82fac2fd7cd09134464c71accf220a7c7d5b15fb590",
+  "unit": "tonnes",
+  "month": "2026-10",
+  "comparison_month": "2025-10",
+  "status": "advance estimates",
+  "scope": "Port-level cargo handled by traffic type, all commodities. Each row records activity at one port, with no shipment origin or destination.",
+  "ports": [
+    {
+      "name": "Paradip",
+      "coastal_tonnes": 5814450,
+      "prior_coastal_tonnes": 5374565,
+      "overseas_tonnes": 7346640,
+      "prior_overseas_tonnes": 6816997
+    },
+    {
+      "name": "Visakhapatnam",
+      "coastal_tonnes": 2281269,
+      "prior_coastal_tonnes": 1746502,
+      "overseas_tonnes": 6031264,
+      "prior_overseas_tonnes": 5175033
+    }
+  ]
+}
